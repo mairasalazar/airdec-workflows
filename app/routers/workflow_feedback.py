@@ -11,6 +11,7 @@ from app.auth import AuthContext
 from app.database.models import FeedbackRating, WorkflowFeedback
 from app.database.session import get_db_session
 from app.dependencies import get_current_user
+from app.schemas.metadata_suggestions import FEEDBACK_FIELD_PATHS
 from app.services.workflow_feedback import WorkflowFeedbackService
 from app.services.workflows import WorkflowService
 
@@ -45,6 +46,15 @@ async def create_feedback(
     workflow = WorkflowService(session).get_tenant_workflow(auth, workflow_id)
     if workflow.id is None:
         raise HTTPException(status_code=404, detail="Workflow not found")
+
+    if (
+        workflow.workflow_type == "extract_metadata"
+        and body.field_path not in FEEDBACK_FIELD_PATHS
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail=f"Unknown field_path for extract_metadata: {body.field_path!r}",
+        )
 
     return WorkflowFeedbackService(session).create(
         workflow_id=workflow.id,

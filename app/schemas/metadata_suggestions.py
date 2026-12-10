@@ -152,6 +152,21 @@ MetadataSuggestion = Annotated[
 ]
 
 
+FEEDBACK_FIELD_PATHS = frozenset(
+    f"suggestions.{cls.model_fields['field'].default}"
+    for cls in (
+        TitleSuggestion,
+        DescriptionSuggestion,
+        CreatorsSuggestion,
+        DoiSuggestion,
+        PublicationDateSuggestion,
+        LicenseSuggestion,
+        CopyrightSuggestion,
+        FundingSuggestion,
+    )
+)
+
+
 class MetadataSuggestions(BaseModel):
     """Container for all metadata suggestions from a workflow run."""
 
